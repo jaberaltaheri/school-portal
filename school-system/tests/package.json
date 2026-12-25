@@ -1,0 +1,8 @@
+{
+  "name": "school-services-browser-tests",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase": "12.19.0"
+  }
+}

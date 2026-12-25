@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ملف الطالب التفصيلي | نظام إدارة شؤون الطلاب المدرسي</title>
+    <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .student-info-bar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+      .info-box {
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 14px 16px;
+      }
+      .info-box span {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+      }
+      .info-box strong {
+        font-size: 1.05rem;
+        color: var(--color-primary);
+      }
+    </style>
+    <link rel="stylesheet" href="css/theme.css" />
+    <script src="js/preferences.js"></script>
+  </head>
+  <body>
+    <div class="main-area" style="margin-right:0;">
+      <header class="topbar no-print">
+        <div class="topbar-right">
+          <div class="topbar-title">
+            <h1>ملف الطالب الأكاديمي التفصيلي</h1>
+            <p>عرض شامل للبيانات المدرسية وكشف الدرجات الرسمي وسجل المواظبة والإشعارات</p>
+          </div>
+        </div>
+        <div class="topbar-left">
+          <button type="button" id="printReportCardBtn" class="btn btn-accent btn-sm">
+            🖨️ طباعة كشف الدرجات
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">طباعة الصفحة</button>
+          <a href="parent-dashboard.html" id="backLink" class="btn btn-primary btn-sm">← العودة</a>
+          <button type="button" id="logoutBtn" class="btn btn-danger btn-sm">تسجيل الخروج</button>
+        </div>
+      </header>
+
+      <main class="page-content" style="max-width:1240px;">
+        <div id="errorMessage"></div>
+
+        <!-- بطاقة بيانات الطالب الأساسية -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">البيانات الأساسية للطالب</h2>
+            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="openReportCardHeaderBtn" class="btn btn-primary btn-sm">
+                📄 طباعة كشف الدرجات / حفظ PDF
+              </button>
+            </div>
+          </div>
+          <div class="student-info-bar">
+            <div class="info-box">
+              <span>اسم الطالب</span>
+              <strong id="studentName">جارٍ التحميل...</strong>
+            </div>
+            <div class="info-box">
+              <span>الرقم المدرسي</span>
+              <strong id="studentNumber">-</strong>
+            </div>
+            <div class="info-box">
+              <span>الصف الدراسي</span>
+              <strong id="studentClass">-</strong>
+            </div>
+            <div class="info-box">
+              <span>الشعبة</span>
+              <strong id="studentSection">-</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- قسم درجات الطالب -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">كشف درجات الطالب</h2>
+              <p class="card-subtitle">جميع التقييمات والاختبارات المرصودة للطالب في المواد الدراسية</p>
+            </div>
+            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="profileYear" class="form-control" aria-label="السنة"></select>
+              <select id="profileTermFilter" class="form-control" style="width:auto;min-width:170px;">
+                <option value="all">جميع الفصول الدراسية</option>
+                <option value="الفصل الدراسي الأول">الفصل الدراسي الأول</option>
+                <option value="الفصل الدراسي الثاني">الفصل الدراسي الثاني</option>
+                <option value="الفصل الدراسي الثالث">الفصل الدراسي الثالث</option>
+              </select>
+              <button type="button" id="printTermReportBtn" class="btn btn-navy btn-sm">
+                طباعة كشف الدرجات
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">ت</div>
+              <div class="stat-content">
+                <div class="stat-label">عدد الاختبارات</div>
+                <div class="stat-value" id="gradesCount">0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon success">%</div>
+              <div class="stat-content">
+                <div class="stat-label">متوسط النسب</div>
+                <div class="stat-value" id="averagePercentage">—</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon teal">★</div>
+              <div class="stat-content">
+                <div class="stat-label">أعلى نسبة محققة</div>
+                <div class="stat-value" id="highestPercentage">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>المادة الدراسية</th>
+                  <th>نوع التقييم</th>
+                  <th>الفصل الدراسي</th>
+                  <th>الدرجة</th>
+                  <th>من</th>
+                  <th>النسبة</th>
+                  <th>التقدير</th>
+                </tr>
+              </thead>
+              <tbody id="gradesTableBody">
+                <tr>
+                  <td colspan="8" class="loading">⏳ جارٍ تحميل الدرجات...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- قسم الحضور والغياب -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">سجل الحضور والغياب والانضباط</h2>
+              <p class="card-subtitle">
+                <select id="profileAttendanceYear" aria-label="سنة الحضور" class="form-control"></select>
+                الغياب بعذر
+                <b id="profileExcused">—</b>
+                الغياب دون عذر
+                <b id="profileUnexcused">—</b>
+              </p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon navy">ي</div>
+              <div class="stat-content">
+                <div class="stat-label">إجمالي الأيام المسجلة</div>
+                <div class="stat-value" id="attendanceTotal">0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon success">✓</div>
+              <div class="stat-content">
+                <div class="stat-label">حاضر</div>
+                <div class="stat-value" id="attendancePresent">0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon error">✕</div>
+              <div class="stat-content">
+                <div class="stat-label">غائب</div>
+                <div class="stat-value" id="attendanceAbsent">0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon warning">!</div>
+              <div class="stat-content">
+                <div class="stat-label">متأخر</div>
+                <div class="stat-value" id="attendanceLate">0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon teal">ع</div>
+              <div class="stat-content">
+                <div class="stat-label">مبرر</div>
+                <div class="stat-value" id="attendanceExcused">0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon success">%</div>
+              <div class="stat-content">
+                <div class="stat-label">نسبة المواظبة</div>
+                <div class="stat-value" id="attendancePercentage">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>الحالة</th>
+                  <th>الملاحظات</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody">
+                <tr>
+                  <td colspan="3" class="empty">جارٍ تحميل بيانات الحضور...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- قسم الإشعارات -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">الإشعارات المرتبطة بالطالب</h2>
+          </div>
+          <div id="profileNotificationsBox">
+            <div class="loading">جارٍ تحميل الإشعارات...</div>
+          </div>
+        </section>
+      </main>
+      <footer class="app-footer-rights no-print">
+        <div>جميع الحقوق محفوظة لدى مصمم الموقع © 2026 — نظام إدارة شؤون الطلاب المدرسي</div>
+        <div class="footer-designer-pill">
+          <span>تصميم وتنفيذ</span>
+          <strong>جابر الطاهري</strong>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module">
+      import { protectPage } from "./js/auth-guard.js";
+      import { initStudentProfilePage } from "./js/student.js";
+
+      protectPage(["parent", "admin"], (identity) => {
+        initStudentProfilePage(identity);
+      });
+    </script>
+  </body>
+</html>

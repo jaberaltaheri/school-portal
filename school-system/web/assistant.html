@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>المساعد الذكي للمدرسة</title>
+    <link rel="icon" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/assistant.css" />
+    <link rel="stylesheet" href="css/theme.css" />
+    <script src="js/preferences.js"></script>
+  </head>
+  <body class="ai-page">
+    <main class="ai-shell">
+      <header class="ai-top">
+        <div>
+          <a id="back" href="index.html">العودة إلى لوحة المدرسة</a>
+          <h1 id="assistantName">المساعد الذكي للمدرسة</h1>
+        </div>
+        <button id="newChat" type="button">محادثة جديدة</button>
+      </header>
+      <section class="ai-scope" aria-label="نطاق التقرير">
+        <label id="childLabel" hidden>
+          الطالب المحدد
+          <select id="child"></select>
+        </label>
+        <label id="classLabel" hidden>
+          الصف
+          <input id="grade" placeholder="جميع الصفوف" maxlength="80" />
+        </label>
+        <label id="studentSearchLabel" hidden>
+          طالب محدد
+          <input id="studentSearch" maxlength="100" placeholder="الاسم المسجّل أو الرقم المدرسي" />
+        </label>
+        <details>
+          <summary>الفترة والفصل الدراسي</summary>
+          <div class="ai-range">
+            <label>
+              السنة الدراسية
+              <input id="yearId" placeholder="كل السنوات" />
+            </label>
+            <label>
+              الحضور من
+              <input type="date" id="start" />
+            </label>
+            <label>
+              إلى
+              <input type="date" id="end" />
+            </label>
+            <label>
+              الدرجات
+              <select id="term">
+                <option value="">جميع الفصول</option>
+                <option>الفصل الدراسي الأول</option>
+                <option>الفصل الدراسي الثاني</option>
+                <option>الفصل الدراسي الثالث</option>
+              </select>
+            </label>
+          </div>
+        </details>
+      </section>
+      <div id="messages" aria-label="سجل المحادثة" aria-live="polite"></div>
+      <div id="suggestions" class="ai-chips"></div>
+      <form id="ask">
+        <label for="question">سؤالك</label>
+        <textarea
+          id="question"
+          maxlength="1000"
+          rows="3"
+          required
+          placeholder="مثلاً، ما نسبة الحضور اليوم؟"
+        ></textarea>
+        <label id="modelLabel" hidden>
+          <input id="model" type="checkbox" />
+          استخدام نموذج اللغة وإرسال نص السؤال إليه
+        </label>
+        <div class="ai-actions">
+          <button class="ai-primary" disabled id="send">إرسال</button>
+          <span id="mode"></span>
+        </div>
+      </form>
+      <p id="info" role="status">جارٍ التحقق من الحساب…</p>
+      <a id="services" href="index.html">فتح مركز الخدمات</a>
+    </main>
+    <script type="module" src="js/assistant-page.js"></script>
+  </body>
+</html>

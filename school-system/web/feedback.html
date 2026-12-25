@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إدارة الملاحظات والتقييمات | نظام إدارة شؤون الطلاب</title>
+    <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/theme.css" />
+    <script src="js/preferences.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </div>
+          <div class="sidebar-brand-text">
+            <h2>نظام إدارة المدرسة</h2>
+            <span>لوحة الإدارة المدرسية</span>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="admin.html" class="nav-link">لوحة الإحصائيات والتحكم</a>
+          <a href="students.html" class="nav-link">إدارة الطلاب</a>
+          <a href="parents.html" class="nav-link">إدارة أولياء الأمور</a>
+          <a href="attendance.html" class="nav-link">إدارة الحضور والغياب</a>
+          <a href="grades.html" class="nav-link">إدارة الدرجات والمواد</a>
+          <a href="notifications.html" class="nav-link">إدارة الإشعارات</a>
+          <a href="feedback.html" class="nav-link active">تقييمات وملاحظات الموقع</a>
+        </nav>
+        <div class="sidebar-footer">
+          <a
+            href="index.html"
+            class="btn btn-outline btn-sm"
+            style="background:transparent;color:#CBD5E1;border-color:rgba(255,255,255,0.15);"
+          >
+            الصفحة العامة للموقع
+          </a>
+        </div>
+      </aside>
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-right">
+            <button type="button" class="menu-toggle-btn" id="menuToggleBtn" aria-label="القائمة">☰</button>
+            <div class="topbar-title">
+              <h1>إدارة تقييمات وملاحظات الموقع</h1>
+              <p>مراجعة آراء واقتراحات الطلاب وأولياء الأمور والزوار المسجلة في مجموعة feedback</p>
+            </div>
+          </div>
+          <div class="topbar-left">
+            <a href="admin.html" class="btn btn-outline btn-sm">← لوحة الإدارة</a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">★</div>
+              <div class="stat-content">
+                <div class="stat-label">إجمالي الملاحظات الواردة</div>
+                <div class="stat-value" id="feedbackTotalCount">...</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon teal">★</div>
+              <div class="stat-content">
+                <div class="stat-label">متوسط تقييم الموقع</div>
+                <div class="stat-value" id="feedbackAvgRating">...</div>
+              </div>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">سجل الملاحظات والتقييمات</h2>
+                <p class="card-subtitle">
+                  يمكنك تحديد الملاحظات كمقروءة بعد مراجعتها أو حذف غير الملائم منها
+                </p>
+              </div>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>المرسل</th>
+                    <th>التقييم</th>
+                    <th>النوع</th>
+                    <th>نص الملاحظة</th>
+                    <th>بيانات التواصل</th>
+                    <th>التاريخ والحالة</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="adminFeedbackBody">
+                  <tr><td colspan="7" class="loading">جارٍ التحميل...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+        <footer class="app-footer-rights no-print">
+          <div>جميع الحقوق محفوظة لدى مصمم الموقع © 2026 — نظام إدارة شؤون الطلاب المدرسي</div>
+          <div class="footer-designer-pill">
+            <span>تصميم وتنفيذ</span>
+            <strong>جابر الطاهري</strong>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module">
+      import { protectPage } from "./js/auth-guard.js";
+      import { renderAdminFeedbackTable } from "./js/feedback.js";
+      import { initResponsiveSidebar } from "./js/utils.js";
+
+      initResponsiveSidebar();
+      protectPage("admin", () => {
+        renderAdminFeedbackTable("adminFeedbackBody", {
+          totalEl: document.getElementById("feedbackTotalCount"),
+          avgEl: document.getElementById("feedbackAvgRating")
+        });
+      });
+    </script>
+  </body>
+</html>

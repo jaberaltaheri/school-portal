@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تسجيل الدخول | نظام إدارة شؤون الطلاب المدرسي</title>
+    <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .auth-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background: linear-gradient(160deg, var(--color-primary) 0%, #1E2F53 100%);
+      }
+      .login-card {
+        width: 100%;
+        max-width: 460px;
+        background-color: var(--bg-card);
+        border-radius: var(--radius-lg);
+        padding: 30px 26px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border-color);
+      }
+      .login-brand {
+        text-align: center;
+        margin-bottom: 18px;
+      }
+      .login-brand-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background-color: var(--color-primary);
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+      }
+      .login-brand-icon svg {
+        width: 28px;
+        height: 28px;
+      }
+      .role-tabs,
+      .method-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        background-color: var(--bg-subtle);
+        padding: 5px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        margin-bottom: 14px;
+      }
+      .role-tab-btn,
+      .method-tab-btn {
+        border: none;
+        background: transparent;
+        padding: 8px 6px;
+        border-radius: 6px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all var(--transition);
+        text-align: center;
+      }
+      .role-tab-btn.active {
+        background-color: var(--color-secondary);
+        color: #FFFFFF;
+        box-shadow: var(--shadow-xs);
+      }
+      .method-tab-btn.active {
+        background-color: var(--color-primary);
+        color: #FFFFFF;
+        box-shadow: var(--shadow-xs);
+      }
+      .password-wrap {
+        position: relative;
+      }
+      .password-toggle {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 4px 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      .otp-box {
+        display: none;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .otp-code-field {
+        letter-spacing: 6px;
+        font-size: 1.25rem !important;
+        font-weight: 800;
+        text-align: center;
+        direction: ltr;
+      }
+    </style>
+    <link rel="stylesheet" href="css/theme.css" />
+    <script src="js/preferences.js"></script>
+  </head>
+  <body class="auth-page">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <h1 style="font-size:1.3rem;color:var(--color-primary);margin-bottom:4px;">نظام إدارة شؤون الطلاب</h1>
+        <div id="roleName" style="color:var(--color-secondary);font-weight:700;font-size:0.98rem;">
+          تسجيل الدخول
+        </div>
+        <p id="roleSubtitle" style="color:var(--text-secondary);font-size:0.82rem;margin-top:4px;">
+          أدخل بيانات حسابك المعتمد للمتابعة
+        </p>
+      </div>
+
+      <!-- اختيار بوابة الدور -->
+      <div class="role-tabs" role="tablist" aria-label="اختيار بوابة الدخول">
+        <button type="button" class="role-tab-btn" data-role-tab="admin">الإدارة</button>
+        <button type="button" class="role-tab-btn" data-role-tab="student">الطالب</button>
+        <button type="button" class="role-tab-btn" data-role-tab="parent">ولي الأمر</button>
+        <button class="role-tab-btn" type="button" data-role-tab="teacher">المعلم</button>
+      </div>
+
+      <!-- اختيار طريقة المصادقة -->
+      <div class="method-tabs" role="tablist" aria-label="طريقة تسجيل الدخول">
+        <button type="button" class="method-tab-btn active" data-auth-method="auto">
+          تلقائي (بريد/هاتف)
+        </button>
+        <button type="button" class="method-tab-btn" data-auth-method="email">البريد الإلكتروني</button>
+        <button type="button" class="method-tab-btn" data-auth-method="phone">رقم الهاتف (OTP)</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div id="countryCodeWrap" class="form-group" style="display:none;margin-bottom:12px;">
+          <label class="form-label" for="countryCodeSelect">
+            مفتاح الدولة
+            <span class="required">*</span>
+          </label>
+          <select id="countryCodeSelect" class="form-control" dir="ltr"></select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label" id="identifierLabel" for="email">
+            البريد الإلكتروني أو رقم الهاتف
+            <span class="required">*</span>
+          </label>
+          <input
+            type="text"
+            id="email"
+            class="form-control"
+            placeholder="example@gmail.com أو 777123456"
+            dir="ltr"
+            autocomplete="username"
+            required
+          />
+          <div id="e164Preview" class="form-hint" style="display:none;margin-top:4px;font-weight:600;"></div>
+        </div>
+
+        <div class="form-group" id="passwordGroup" style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+            <label class="form-label" for="password">
+              كلمة المرور
+              <span class="required">*</span>
+            </label>
+            <button
+              type="button"
+              id="resetPasswordBtn"
+              style="background:none;border:none;color:var(--color-secondary);font-size:0.8rem;font-weight:600;cursor:pointer;"
+            >
+              نسيت كلمة المرور؟
+            </button>
+          </div>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              class="form-control"
+              placeholder="أدخل كلمة المرور"
+              autocomplete="current-password"
+              style="padding-left:64px;"
+              required
+            />
+            <button type="button" id="togglePassBtn" class="password-toggle">إظهار</button>
+          </div>
+        </div>
+
+        <!-- قسم التحقق برمز WhatsApp OTP -->
+        <div id="otpSection" class="otp-box">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label" for="otpCodeInput">
+              رمز التحقق (WhatsApp OTP — 6 أرقام)
+              <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="otpCodeInput"
+              class="form-control otp-code-field"
+              maxlength="6"
+              inputmode="numeric"
+              placeholder="------"
+              autocomplete="one-time-code"
+            />
+            <div id="otpTimerText" class="form-hint" style="margin-top:6px;text-align:center;"></div>
+          </div>
+          <button
+            type="button"
+            id="verifyOtpBtn"
+            class="btn btn-success btn-lg"
+            style="width:100%;margin-bottom:8px;"
+          >
+            تأكيد الرمز وتسجيل الدخول
+          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="resendOtpBtn" class="btn btn-sm btn-outline" style="flex:1;" disabled>
+              إعادة إرسال الرمز
+            </button>
+            <button type="button" id="changePhoneBtn" class="btn btn-sm btn-outline" style="flex:1;">
+              تغيير الرقم / الطريقة
+            </button>
+          </div>
+        </div>
+
+        <div id="recaptcha-container"></div>
+        <div id="message" class="alert"></div>
+
+        <button
+          type="submit"
+          id="loginBtn"
+          class="btn btn-primary btn-lg"
+          style="width:100%;margin-bottom:10px;"
+        >
+          تسجيل الدخول
+        </button>
+
+        <button type="button" id="backBtn" class="btn btn-outline" style="width:100%;">
+          ← العودة إلى الصفحة الرئيسية
+        </button>
+      </form>
+    </div>
+
+    <script type="module">
+      import { initLoginPage } from "./js/login.js";
+      initLoginPage();
+    </script>
+    <footer class="app-footer-rights no-print">
+      <div>جميع الحقوق محفوظة لدى مصمم الموقع © 2026 — نظام إدارة شؤون الطلاب المدرسي</div>
+      <div class="footer-designer-pill">
+        <span>تصميم وتنفيذ</span>
+        <strong>جابر الطاهري</strong>
+      </div>
+    </footer>
+  </body>
+</html>

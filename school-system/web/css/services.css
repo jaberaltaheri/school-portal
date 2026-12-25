@@ -1,0 +1,195 @@
+#serviceCenter {
+  direction: rtl;
+  scroll-margin-top: 1rem;
+  background: var(--card-bg, #fff);
+  border: 1px solid #dbe5e6;
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 30px);
+  margin: 1.5rem 0;
+  color: #153d40;
+  min-width: 0;
+}
+#serviceCenter * {
+  box-sizing: border-box;
+}
+.sp-head,
+.sp-pages,
+.sp-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+#serviceCenter button,
+#serviceCenter input,
+#serviceCenter select,
+#serviceCenter textarea {
+  font: inherit;
+  border: 1px solid #aec6c6;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #fff;
+  color: #173f42;
+  max-width: 100%;
+}
+#serviceCenter button {
+  cursor: pointer;
+}
+#serviceCenter button:hover {
+  border-color: #087774;
+  background: #eff9f7;
+}
+#serviceCenter button:disabled {
+  opacity: 0.5;
+}
+#serviceCenter label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+#serviceCenter form {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.sp-filters,
+.sp-cards,
+.sp-stats,
+.sp-charts {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+.sp-filters {
+  align-items: end;
+}
+.sp-cards {
+  margin: 16px 0;
+}
+.sp-cards button {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  text-align: start;
+}
+.sp-cards i {
+  color: #087773;
+  font: 26px sans-serif;
+}
+.sp-cards small {
+  color: #476365;
+}
+.sp-stats div,
+.sp-empty {
+  background: #eff7f5;
+  padding: 14px;
+  border-radius: 10px;
+}
+.sp-stats strong {
+  display: block;
+  font-size: 1.6rem;
+}
+.sp-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.sp-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.91rem;
+}
+.sp-scroll td,
+.sp-scroll th {
+  padding: 9px;
+  border-bottom: 1px solid #dce7e7;
+  text-align: start;
+}
+.sp-scroll th {
+  background: #eff5f4;
+}
+.sp-status {
+  display: inline-block;
+  white-space: nowrap;
+  color: #144d65;
+  background: #e1f0f8;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.sp-status[data-state="approved"],
+.sp-status[data-state="completed"] {
+  color: #115539;
+  background: #d9f5e5;
+}
+.sp-status[data-state="rejected"] {
+  color: #912e25;
+  background: #ffe6e1;
+}
+.sp-status[data-state="info"] {
+  color: #734207;
+  background: #fff0cf;
+}
+#serviceCenter details {
+  margin: 14px 0;
+}
+#serviceCenter summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.sp-bar meter {
+  max-width: 40%;
+  flex: 1;
+}
+.sp-bar span {
+  min-width: 42%;
+}
+#serviceCenter dialog {
+  direction: rtl;
+  border: 0;
+  border-radius: 14px;
+  padding: 22px;
+  width: min(570px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  color: #173f42;
+  margin: auto;
+}
+#serviceCenter dialog::backdrop {
+  background: #102e3ba8;
+}
+#serviceCenter .sp-primary {
+  background: #11665e;
+  color: white;
+}
+.sp-error {
+  color: #a12821;
+}
+.sp-body dd,
+.sp-body p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sp-body dt {
+  font-weight: 700;
+}
+.sp-body dd {
+  margin: 0 0 8px;
+}
+.sp-pages {
+  justify-content: center;
+  margin-top: 12px;
+}
+@media (max-width: 600px) {
+  .sp-filters,
+  .sp-cards,
+  .sp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-head h2 {
+    font-size: 1.2rem;
+  }
+  #serviceCenter input,
+  #serviceCenter select {
+    min-width: 0;
+    width: 100%;
+  }
+}

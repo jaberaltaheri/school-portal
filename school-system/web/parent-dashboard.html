@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>بوابة ولي الأمر | نظام إدارة شؤون الطلاب المدرسي</title>
+    <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      #studentsContainer {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .parent-email {
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        direction: ltr;
+        text-align: right;
+      }
+    </style>
+    <link rel="stylesheet" href="./css/services.css" />
+    <link rel="stylesheet" href="css/assistant.css" />
+    <link rel="stylesheet" href="css/theme.css" />
+    <script src="js/preferences.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- الشريط الجانبي لولي الأمر -->
+      <aside class="sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </div>
+          <div class="sidebar-brand-text">
+            <h2>بوابة ولي الأمر</h2>
+            <span>متابعة الأبناء الأكاديمية</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="assistant.html" class="nav-link">مساعد المدرسة</a>
+          <a class="nav-link" href="#familyStudy">جدولي والواجبات</a>
+          <a href="#serviceCenter" class="nav-link">مركز خدمات الطلاب وأولياء الأمور</a>
+          <a href="#childrenSection" class="nav-link active">أبنائي المرتبطون بالحساب</a>
+          <a href="#childOverviewSection" class="nav-link">ملخص الأداء والدرجات</a>
+          <a href="#parentNotificationsSection" class="nav-link">الإشعارات والتنبيهات</a>
+          <a href="#parentAccountSection" class="nav-link">إعدادات الحساب وكلمة المرور</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button type="button" id="logoutBtn" class="btn btn-danger btn-sm" style="width:100%;">
+            تسجيل الخروج
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <!-- المحتوى الرئيسي لبوابة ولي الأمر -->
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-right">
+            <button type="button" class="menu-toggle-btn" id="menuToggleBtn" aria-label="القائمة">☰</button>
+            <div class="topbar-title">
+              <h1 id="welcomeTitle">مرحبًا بك في بوابة ولي الأمر</h1>
+              <p id="welcomeDescription">جارٍ تحميل بيانات حسابك والأبناء المرتبطين...</p>
+            </div>
+          </div>
+          <div class="topbar-left">
+            <div id="parentEmail" class="parent-email"></div>
+            <span class="role-chip">ولي أمر</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">
+              طباعة التقرير
+            </button>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <!-- قائمة الأبناء المرتبطين -->
+          <section id="childrenSection">
+            <h2 style="font-size:1.1rem;color:var(--color-primary);margin-bottom:12px;">
+              أبنائي المسجلون في المدرسة
+            </h2>
+            <div id="studentsContainer">
+              <div class="loading card" style="grid-column:1/-1;">
+                <div class="spinner"></div>
+                جارٍ تحميل بيانات الأبناء...
+              </div>
+            </div>
+          </section>
+
+          <!-- الملخص الأكاديمي الفوري للابن المختار -->
+          <div class="ac-line">
+            <select id="parentYear" class="form-control" aria-label="عام الطالب"></select>
+            الغياب دون عذر
+            <b id="parentAbsence">—</b>
+            الغياب بعذر
+            <b id="parentExcusedRate">—</b>
+          </div>
+          <section id="childOverviewSection" class="card" style="display:none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="selectedChildTitle">ملخص الأداء الأكاديمي والحضور</h2>
+                <p class="card-subtitle">يمكنك التبديل بين الأبناء بالضغط على بطاقة الابن أعلاه</p>
+              </div>
+              <button type="button" id="openFullChildProfileBtn" class="btn btn-primary btn-sm">
+                فتح الملف التفصيلي الكامل ←
+              </button>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon">ت</div>
+                <div class="stat-content">
+                  <div class="stat-label">عدد التقييمات المرصودة</div>
+                  <div class="stat-value" id="quickChildExamsCount">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon success">%</div>
+                <div class="stat-content">
+                  <div class="stat-label">المعدل الموزون</div>
+                  <div class="stat-value" id="quickChildAvgGrade">—</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon teal">✓</div>
+                <div class="stat-content">
+                  <div class="stat-label">نسبة المواظبة والحضور</div>
+                  <div class="stat-value" id="quickChildAttendanceRate">—</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon warning">!</div>
+                <div class="stat-content">
+                  <div class="stat-label">الغياب والتأخر</div>
+                  <div class="stat-value" id="quickChildAbsentCount" style="font-size:1.15rem;">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <h3 style="font-size:0.96rem;color:var(--color-primary);margin-bottom:10px;">
+                  أحدث الدرجات المرصودة للابن
+                </h3>
+                <div class="table-container">
+                  <table style="min-width:100%;">
+                    <thead>
+                      <tr>
+                        <th>المادة</th>
+                        <th>التقييم</th>
+                        <th>الدرجة</th>
+                        <th>النسبة</th>
+                        <th>التقدير</th>
+                      </tr>
+                    </thead>
+                    <tbody id="childQuickGradesBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 style="font-size:0.96rem;color:var(--color-primary);margin-bottom:10px;">
+                  أحدث سجلات الحضور والانضباط
+                </h3>
+                <div class="table-container">
+                  <table style="min-width:100%;">
+                    <thead>
+                      <tr>
+                        <th>التاريخ</th>
+                        <th>الحالة</th>
+                        <th>ملاحظات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="childQuickAttendanceBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- الإشعارات الخاصة بأولياء الأمور والأبناء -->
+          <section id="parentNotificationsSection" class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">الإشعارات والتعاميم المدرسية</h2>
+                <p class="card-subtitle">التنبيهات المرسلة من الإدارة المدرسية بخصوص أبنائك</p>
+              </div>
+            </div>
+            <div id="notificationsContainer">
+              <div class="loading">جارٍ تحميل الإشعارات...</div>
+            </div>
+          </section>
+
+          <!-- تغيير كلمة المرور لحساب ولي الأمر -->
+          <section id="parentAccountSection" class="card no-print" style="max-width:540px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">تغيير كلمة المرور</h2>
+                <p class="card-subtitle">تحديث كلمة مرور حساب ولي الأمر بأمان</p>
+              </div>
+            </div>
+            <form id="parentPasswordForm" novalidate>
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" for="parentCurrentPass">
+                  كلمة المرور الحالية
+                  <span class="required">*</span>
+                </label>
+                <input
+                  type="password"
+                  id="parentCurrentPass"
+                  class="form-control"
+                  placeholder="أدخل كلمة المرور الحالية"
+                  required
+                />
+              </div>
+              <div class="form-group" style="margin-bottom:16px;">
+                <label class="form-label" for="parentNewPass">
+                  كلمة المرور الجديدة
+                  <span class="required">*</span>
+                </label>
+                <input
+                  type="password"
+                  id="parentNewPass"
+                  class="form-control"
+                  placeholder="8 أحرف على الأقل"
+                  minlength="8"
+                  required
+                />
+              </div>
+              <button type="submit" id="parentSavePassBtn" class="btn btn-navy">
+                حفظ كلمة المرور الجديدة
+              </button>
+            </form>
+          </section>
+          <section id="familyStudy" class="card"></section>
+          <section id="serviceCenter" aria-labelledby="serviceHeading">
+            <div class="sp-head">
+              <h2 id="serviceHeading">مركز خدمات الطلاب وأولياء الأمور</h2>
+              <button type="button" data-refresh>تحديث الطلبات</button>
+            </div>
+            <div class="sp-message" role="status"></div>
+            <div class="sp-stage"></div>
+            <dialog aria-labelledby="serviceTitle">
+              <div class="sp-head">
+                <h3 class="sp-title" id="serviceTitle"></h3>
+                <button data-close type="button">إغلاق</button>
+              </div>
+              <p class="sp-error" role="alert"></p>
+              <div class="sp-body"></div>
+            </dialog>
+          </section>
+          <a class="ai-float" href="assistant.html">مساعد المدرسة</a>
+        </main>
+        <footer class="app-footer-rights no-print">
+          <div>جميع الحقوق محفوظة لدى مصمم الموقع © 2026 — نظام إدارة شؤون الطلاب المدرسي</div>
+          <div class="footer-designer-pill">
+            <span>تصميم وتنفيذ</span>
+            <strong>جابر الطاهري</strong>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module">
+      import { protectPage } from "./js/auth-guard.js";
+      import { initParentDashboard } from "./js/parent.js";
+      import { initResponsiveSidebar } from "./js/utils.js";
+
+      initResponsiveSidebar();
+      protectPage("parent", (identity) => {
+        import("./js/service-portal.js").then(m => m.initServices()).catch(() => { document.querySelector(".sp-message").textContent = "تعذر تحميل الخدمات. أعد تحميل الصفحة."; });
+        initParentDashboard(identity);
+      });
+    </script>
+  </body>
+</html>

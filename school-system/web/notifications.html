@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مركز الإشعارات وواتساب | نظام إدارة شؤون الطلاب المدرسي</title>
+    <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .notif-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 20px;
+        margin-bottom: 22px;
+      }
+      .preview-box {
+        border: 1px dashed #CBD5E1;
+        border-radius: var(--radius-md);
+        padding: 18px;
+        background-color: var(--bg-subtle);
+        margin-top: 10px;
+      }
+      .whatsapp-preview-bubble {
+        background-color: #DCF8C6;
+        color: #111B21;
+        border-radius: 12px 2px 12px 12px;
+        padding: 14px 16px;
+        margin-top: 12px;
+        border: 1px solid #BBF7D0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        font-size: 0.88rem;
+        line-height: 1.75;
+        white-space: pre-wrap;
+      }
+      .preview-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--color-primary);
+        margin: 8px 0 6px;
+      }
+      .preview-message {
+        white-space: pre-wrap;
+        line-height: 1.8;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+      }
+      .recipient-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .recipient-metric-box {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        text-align: center;
+      }
+      .recipient-metric-box span {
+        display: block;
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        margin-bottom: 2px;
+      }
+      .recipient-metric-box strong {
+        font-size: 1.15rem;
+        color: var(--color-primary);
+      }
+      @media (max-width: 960px) {
+        .notif-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 640px) {
+        .recipient-metrics-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="css/theme.css" />
+    <script src="js/preferences.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </div>
+          <div class="sidebar-brand-text">
+            <h2>نظام إدارة المدرسة</h2>
+            <span>لوحة الإدارة المدرسية</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="admin.html" class="nav-link">لوحة الإحصائيات والتحكم</a>
+          <a href="students.html" class="nav-link">إدارة الطلاب</a>
+          <a href="parents.html" class="nav-link">إدارة أولياء الأمور</a>
+          <a href="attendance.html" class="nav-link">إدارة الحضور والغياب</a>
+          <a href="grades.html" class="nav-link">إدارة الدرجات والمواد</a>
+          <a href="notifications.html" class="nav-link active">إدارة الإشعارات وواتساب</a>
+          <a href="feedback.html" class="nav-link">تقييمات وملاحظات الموقع</a>
+        </nav>
+      </aside>
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-right">
+            <button type="button" class="menu-toggle-btn" id="menuToggleBtn" aria-label="القائمة">☰</button>
+            <div class="topbar-title">
+              <h1>مركز الإشعارات المدرسية ورسائل WhatsApp</h1>
+              <p>
+                إرسال الإشعارات الداخلية ورسائل WhatsApp Business Platform الرسمية ومتابعة حالات التسليم
+                الفورية
+              </p>
+            </div>
+          </div>
+          <div class="topbar-left">
+            <a href="admin.html" class="btn btn-navy btn-sm">← لوحة الإدارة</a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div id="alert" class="alert"></div>
+
+          <!-- التبويبات: إرسال إشعار جديد / لوحة متابعة إرسال واتساب / سجل الإشعارات الداخلية -->
+          <div class="tabs-bar no-print">
+            <button type="button" class="tab-btn active" data-notif-tab="compose">إنشاء وإرسال إشعار</button>
+            <button type="button" class="tab-btn" data-notif-tab="deliveries">
+              لوحة متابعة رسائل WhatsApp (
+              <span id="deliveriesTabCount">0</span>
+              )
+            </button>
+            <button type="button" class="tab-btn" data-notif-tab="history">سجل الإشعارات الداخلية</button>
+          </div>
+
+          <!-- التبويب 1: إنشاء وإرسال إشعار -->
+          <section id="notif-tab-compose" class="tab-pane active">
+            <div class="notif-grid no-print">
+              <!-- نموذج إنشاء الإشعار -->
+              <section class="card" style="margin-bottom:0;">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">بيانات الإشعار وقناة الإرسال والمستلمين</h2>
+                    <p class="card-subtitle">
+                      يحفظ النظام الإشعار الداخلي دائمًا بأمان حتى في حال تعذر إرسال WhatsApp
+                    </p>
+                  </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-bottom:14px;">
+                  <div class="form-group">
+                    <label class="form-label" for="title">
+                      عنوان الرسالة / الإشعار
+                      <span class="required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="title"
+                      class="form-control"
+                      maxlength="100"
+                      placeholder="مثال: إشعار غياب أو موعد اختبار"
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="type">
+                      نوع الإشعار
+                      <span class="required">*</span>
+                    </label>
+                    <select id="type" class="form-control">
+                      <option value="عام">إشعار عام</option>
+                      <option value="غياب">إشعار بالغياب</option>
+                      <option value="تأخر">إشعار بالتأخر</option>
+                      <option value="درجات">إشعار بإضافة الدرجات أو نشرها</option>
+                      <option value="اختبارات">إشعار بمواعيد الاختبارات</option>
+                      <option value="إعلان">إعلان مدرسي وتعاميم</option>
+                      <option value="إداري">إشعار إداري</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-bottom:14px;">
+                  <div class="form-group">
+                    <label class="form-label" for="channelSelect">
+                      قناة الإرسال
+                      <span class="required">*</span>
+                    </label>
+                    <select id="channelSelect" class="form-control">
+                      <option value="both">الإشعار الداخلي و WhatsApp معًا</option>
+                      <option value="internal">الإشعار الداخلي فقط (داخل الموقع)</option>
+                      <option value="whatsapp">WhatsApp فقط (إلى هواتف المستلمين)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group" id="whatsappTemplateGroup">
+                    <label class="form-label" for="templateSelect">
+                      قالب Meta المعتمد (WhatsApp Template)
+                    </label>
+                    <select id="templateSelect" class="form-control">
+                      <option value="school_general_notice_ar">
+                        قالب إشعار عام (school_general_notice_ar)
+                      </option>
+                      <option value="school_absence_alert_ar">
+                        قالب إشعار غياب طالب (school_absence_alert_ar)
+                      </option>
+                      <option value="school_late_alert_ar">
+                        قالب إشعار تأخر طالب (school_late_alert_ar)
+                      </option>
+                      <option value="school_grade_published_ar">
+                        قالب نشر درجة (school_grade_published_ar)
+                      </option>
+                      <option value="school_exam_schedule_ar">
+                        قالب موعد اختبار (school_exam_schedule_ar)
+                      </option>
+                      <option value="school_announcement_ar">
+                        قالب إعلان مدرسي (school_announcement_ar)
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-bottom:14px;">
+                  <div class="form-group">
+                    <label class="form-label" for="audience">
+                      تحديد فئة المستلمين
+                      <span class="required">*</span>
+                    </label>
+                    <select id="audience" class="form-control">
+                      <option value="all_both">1. جميع الطلاب وأولياء الأمور</option>
+                      <option value="all_students">2. جميع الطلاب فقط</option>
+                      <option value="all_parents">3. جميع أولياء الأمور فقط</option>
+                      <option value="class">4. صف دراسي معين</option>
+                      <option value="section">5. صف وشعبة معينة</option>
+                      <option value="student">6. طالب معين (أو عدة طلاب)</option>
+                      <option value="parent">7. ولي أمر معين (أو عدة أولياء أمور)</option>
+                      <option value="student_and_parent">8. طالب وولي أمره معًا</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group" id="targetRoleBox">
+                    <label class="form-label" for="targetRole">تحديد الدور المستهدف في الصف/الشعبة</label>
+                    <select id="targetRole" class="form-control">
+                      <option value="both">الطلاب وأولياء أمورهم معًا</option>
+                      <option value="student">الطلاب فقط</option>
+                      <option value="parent">أولياء الأمور فقط</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- فلاتر الصف والشعبة -->
+                <div id="classSectionRow" class="form-grid-2 hidden" style="margin-bottom:14px;">
+                  <div id="classBox" class="form-group">
+                    <label class="form-label" for="classSelect">
+                      اختر الصف المستهدف
+                      <span class="required">*</span>
+                    </label>
+                    <select id="classSelect" class="form-control">
+                      <option value="">اختر الصف</option>
+                    </select>
+                  </div>
+
+                  <div id="sectionBox" class="form-group hidden">
+                    <label class="form-label" for="sectionSelect">
+                      اختر الشعبة المستهدفة
+                      <span class="required">*</span>
+                    </label>
+                    <select id="sectionSelect" class="form-control">
+                      <option value="">اختر الشعبة</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- مكون اختيار الطلاب الموحد (StudentPicker) -->
+                <div id="studentPickerBox" class="form-group hidden" style="margin-bottom:14px;">
+                  <label class="form-label">
+                    ابحث واختر الطالب / الطلاب المستهدفين
+                    <span class="required">*</span>
+                  </label>
+                  <div id="notifStudentPickerContainer"></div>
+                </div>
+
+                <!-- مكون اختيار أولياء الأمور -->
+                <div id="parentPickerBox" class="form-group hidden" style="margin-bottom:14px;">
+                  <label class="form-label" for="parentSearchInput">
+                    ابحث واختر ولي الأمر المستهدف
+                    <span class="required">*</span>
+                  </label>
+                  <input
+                    type="search"
+                    id="parentSearchInput"
+                    class="form-control"
+                    placeholder="ابحث باسم ولي الأمر أو رقم الهاتف أو البريد..."
+                    style="margin-bottom:8px;"
+                  />
+                  <div id="parentsChecklistContainer" class="sp-results-list" style="max-height:200px;"></div>
+                </div>
+
+                <div class="form-grid-2" style="margin-bottom:14px;">
+                  <div class="form-group">
+                    <label class="form-label" for="internalLink">
+                      رابط داخلي ذو صلة
+                      <span class="optional">(اختياري)</span>
+                    </label>
+                    <select id="internalLink" class="form-control">
+                      <option value="">-- بدون رابط داخلي --</option>
+                      <option value="student-dashboard.html#gradesSection">قسم الدرجات في لوحة الطالب</option>
+                      <option value="student-dashboard.html#attendanceSection">
+                        قسم الحضور في لوحة الطالب
+                      </option>
+                      <option value="student-profile.html">ملف الطالب الأكاديمي وكشف الدرجات</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group" id="whatsappExecutionModeGroup">
+                    <label class="form-label" for="whatsappModeSelect">وضع إرسال WhatsApp</label>
+                    <select id="whatsappModeSelect" class="form-control">
+                      <option value="dry_run">وضع تجريبي آمن (Dry-Run — بدون إرسال فعلي أو تكلفة)</option>
+                      <option value="live" selected>
+                        إرسال فعلي عبر الخادم (يتطلب إعداد أسرار Meta Cloud API)
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- مؤشرات المستلمين والأرقام الصالحة وغير الصالحة -->
+                <div class="recipient-metrics-grid">
+                  <div class="recipient-metric-box">
+                    <span>إجمالي المستلمين المتوقع</span>
+                    <strong id="targetCount">0</strong>
+                  </div>
+                  <div class="recipient-metric-box">
+                    <span>أرقام WhatsApp صالحة ومؤهلة</span>
+                    <strong id="validPhoneCount" style="color:var(--status-success);">0</strong>
+                  </div>
+                  <div class="recipient-metric-box">
+                    <span>أرقام غير مسجلة / غير صالحة / بدون موافقة</span>
+                    <strong id="invalidPhoneCount" style="color:var(--status-warning);">0</strong>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:16px;">
+                  <label class="form-label" for="message">
+                    نص الرسالة / الإشعار
+                    <span class="required">*</span>
+                  </label>
+                  <textarea
+                    id="message"
+                    rows="4"
+                    maxlength="1000"
+                    class="form-control"
+                    placeholder="اكتب تفاصيل الإشعار بوضوح هنا..."
+                  ></textarea>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" id="sendBtn">تأكيد وإرسال الإشعار</button>
+                  <button type="button" class="btn btn-outline" id="clearBtn">مسح النموذج</button>
+                </div>
+              </section>
+
+              <!-- معاينة الإشعار الداخلي ورسالة قالب WhatsApp -->
+              <section class="card" style="margin-bottom:0;">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">معاينة فورية للإشعار وقالب WhatsApp</h2>
+                    <p class="card-subtitle">
+                      صورة مطابقة لما سيصل للمستلم في البوابة الداخلية وعلى WhatsApp
+                    </p>
+                  </div>
+                </div>
+
+                <div style="font-size:0.82rem;font-weight:700;color:var(--color-primary);">
+                  1. معاينة الإشعار الداخلي في البوابة:
+                </div>
+                <div class="preview-box">
+                  <div
+                    style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"
+                  >
+                    <span id="previewType" class="badge badge-info">عام</span>
+                    <span id="previewChannelBadge" class="badge badge-teal">داخلي + WhatsApp</span>
+                  </div>
+                  <div id="previewTitle" class="preview-title">عنوان الإشعار</div>
+                  <div id="previewMessage" class="preview-message">سيظهر نص الإشعار هنا...</div>
+                </div>
+
+                <div id="whatsappPreviewSection" style="margin-top:16px;">
+                  <div style="font-size:0.82rem;font-weight:700;color:#15803D;">
+                    2. معاينة رسالة قالب WhatsApp الرسمي (Meta Template):
+                  </div>
+                  <div id="whatsappPreviewBubble" class="whatsapp-preview-bubble"></div>
+                  <div class="form-hint" style="margin-top:6px;">
+                    تُرسل الرسائل خارج نافذة خدمة العملاء (24 ساعة) حصريًا عبر قوالب Meta المعتمدة من خلال
+                    Firebase Cloud Functions.
+                  </div>
+                </div>
+
+                <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-color);">
+                  <div
+                    style="font-size:0.84rem;font-weight:700;color:var(--color-primary);margin-bottom:4px;"
+                  >
+                    ملخص الجهة المستهدفة:
+                  </div>
+                  <div id="previewAudience" style="color:var(--text-secondary);font-size:0.88rem;">
+                    جميع الطلاب وأولياء الأمور
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- التبويب 2: لوحة متابعة إرسال رسائل WhatsApp (notificationDeliveries) -->
+          <section id="notif-tab-deliveries" class="tab-pane">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon navy">∑</div>
+                <div class="stat-content">
+                  <div class="stat-label">إجمالي عمليات الإرسال</div>
+                  <div class="stat-value" id="delivTotalStat">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">↗</div>
+                <div class="stat-content">
+                  <div class="stat-label">الرسائل المرسلة (Sent)</div>
+                  <div class="stat-value" id="delivSentStat">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon success">✓✓</div>
+                <div class="stat-content">
+                  <div class="stat-label">تم تسليمها / قراءتها (Delivered)</div>
+                  <div class="stat-value" id="delivDeliveredStat">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon warning">⏳</div>
+                <div class="stat-content">
+                  <div class="stat-label">قيد الإرسال / المعالجة</div>
+                  <div class="stat-value" id="delivPendingStat">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon error">✕</div>
+                <div class="stat-content">
+                  <div class="stat-label">الرسائل الفاشلة / المتخطاة</div>
+                  <div class="stat-value" id="delivFailedStat">0</div>
+                </div>
+              </div>
+            </div>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">سجل تتبع رسائل WhatsApp التفصيلي (notificationDeliveries)</h2>
+                  <p class="card-subtitle">
+                    متابعة حالة كل مستلم، وسبب الفشل إن وجد، وإعادة محاولة الرسائل المؤهلة للأخطاء المؤقتة فقط
+                  </p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <select id="deliveryStatusFilter" class="form-control" style="width:auto;min-width:160px;">
+                    <option value="">جميع الحالات</option>
+                    <option value="pending">قيد الانتظار (pending)</option>
+                    <option value="processing">قيد المعالجة (processing)</option>
+                    <option value="sent">مرسلة لـ Meta (sent)</option>
+                    <option value="delivered">تم التسليم (delivered)</option>
+                    <option value="read">مقروءة (read)</option>
+                    <option value="failed">فاشلة (failed)</option>
+                    <option value="skipped">متخطاة (skipped)</option>
+                  </select>
+                  <button type="button" id="retryEligibleBtn" class="btn btn-sm btn-warning">
+                    ↻ إعادة محاولة الرسائل المؤهلة
+                  </button>
+                  <button type="button" id="refreshDeliveriesBtn" class="btn btn-sm btn-outline">
+                    تحديث السجل
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>المستلم والدور</th>
+                      <th>الطالب المرتبط</th>
+                      <th>رقم الهاتف (E.164)</th>
+                      <th>القالب والوضع</th>
+                      <th>حالة الإرسال</th>
+                      <th>معرف Meta / السبب</th>
+                      <th>المحاولات والوقت</th>
+                      <th class="no-print">الإجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="deliveriesTableBody">
+                    <tr><td colspan="8" class="loading">جارٍ تحميل سجل الإرسال...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <!-- التبويب 3: سجل الإشعارات المرسلة -->
+          <section id="notif-tab-history" class="tab-pane">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">سجل الإشعارات المدرسية</h2>
+                  <p class="card-subtitle">جميع الإشعارات المحفوظة في النظام مع قناة الإرسال وعدد القراءات</p>
+                </div>
+              </div>
+
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>العنوان</th>
+                      <th>النوع والقناة</th>
+                      <th>المستلمون</th>
+                      <th>حالة القراءة</th>
+                      <th>تاريخ الإنشاء</th>
+                      <th>النص</th>
+                      <th class="no-print">الإجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="notificationsBody">
+                    <tr><td colspan="7" class="loading">جارٍ تحميل الإشعارات...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+        </main>
+        <footer class="app-footer-rights no-print">
+          <div>جميع الحقوق محفوظة لدى مصمم الموقع © 2026 — نظام إدارة شؤون الطلاب المدرسي</div>
+          <div class="footer-designer-pill">
+            <span>تصميم وتنفيذ</span>
+            <strong>جابر الطاهري</strong>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module">
+      import { protectPage } from "./js/auth-guard.js";
+      import { initNotificationsPage } from "./js/notifications.js";
+      import { initResponsiveSidebar } from "./js/utils.js";
+
+      initResponsiveSidebar();
+      document.querySelectorAll("[data-notif-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.notifTab;
+          document.querySelectorAll("[data-notif-tab]").forEach(b => b.classList.toggle("active", b.dataset.notifTab === target));
+          document.getElementById("notif-tab-compose")?.classList.toggle("active", target === "compose");
+          document.getElementById("notif-tab-deliveries")?.classList.toggle("active", target === "deliveries");
+          document.getElementById("notif-tab-history")?.classList.toggle("active", target === "history");
+        });
+      });
+
+      protectPage("admin", () => {
+        initNotificationsPage();
+      });
+    </script>
+  </body>
+</html>

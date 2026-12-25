@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إدارة أولياء الأمور | نظام إدارة شؤون الطلاب المدرسي</title>
+    <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      #parentsContainer {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 18px;
+      }
+      .parent-card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        box-shadow: var(--shadow-xs);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .parent-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .parent-name {
+        flex: 1;
+        min-width: 0;
+      }
+      .parent-name h3 {
+        font-size: 1.05rem;
+        color: var(--color-primary);
+        margin-bottom: 2px;
+      }
+      .parent-name p {
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        direction: ltr;
+        text-align: right;
+      }
+      .children {
+        border-top: 1px solid var(--border-color);
+        padding-top: 12px;
+      }
+      .children-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--color-primary);
+        margin-bottom: 8px;
+      }
+      .child {
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        font-size: 0.88rem;
+      }
+      .card-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-color);
+      }
+      @media (max-width: 640px) {
+        #parentsContainer {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="css/theme.css" />
+    <script src="js/preferences.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </div>
+          <div class="sidebar-brand-text">
+            <h2>نظام إدارة المدرسة</h2>
+            <span>لوحة الإدارة المدرسية</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="admin.html" class="nav-link">لوحة الإحصائيات والتحكم</a>
+          <a href="students.html" class="nav-link">إدارة الطلاب</a>
+          <a href="parents.html" class="nav-link active">إدارة أولياء الأمور</a>
+          <a href="attendance.html" class="nav-link">إدارة الحضور والغياب</a>
+          <a href="grades.html" class="nav-link">إدارة الدرجات والمواد</a>
+          <a href="notifications.html" class="nav-link">إدارة الإشعارات</a>
+          <a href="feedback.html" class="nav-link">تقييمات وملاحظات الموقع</a>
+        </nav>
+      </aside>
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-right">
+            <button type="button" class="menu-toggle-btn" id="menuToggleBtn" aria-label="القائمة">☰</button>
+            <div class="topbar-title">
+              <h1>إدارة أولياء الأمور والعلاقات الأسرية</h1>
+              <p>
+                إنشاء حسابات أولياء الأمور وربطهم بأبنائهم ونقل أو فك الارتباط مع المزامنة الذرية الموثوقة
+              </p>
+            </div>
+          </div>
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="syncRelationsBtn"
+              class="btn btn-outline btn-sm"
+              title="فحص ومزامنة جميع روابط الأبناء"
+            >
+              فحص ومزامنة العلاقات
+            </button>
+            <button type="button" id="exportParentsCsvBtn" class="btn btn-outline btn-sm">تصدير CSV</button>
+            <a href="admin.html" class="btn btn-navy btn-sm" id="backBtn">← لوحة الإدارة</a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div id="message" class="alert"></div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                </svg>
+              </div>
+              <div class="stat-content">
+                <div class="stat-label">إجمالي أولياء الأمور المسجلين</div>
+                <div class="stat-value" id="totalParentsStat">...</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                </svg>
+              </div>
+              <div class="stat-content">
+                <div class="stat-label">إجمالي الأبناء المرتبطين بأولياء أمور</div>
+                <div class="stat-value" id="totalLinkedStudentsStat">...</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="7" r="4" />
+                  <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
+                </svg>
+              </div>
+              <div class="stat-content">
+                <div class="stat-label">الطلاب غير المرتبطين بولي أمر</div>
+                <div class="stat-value" id="unlinkedStudentsStat">...</div>
+              </div>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="toolbar">
+              <div class="toolbar-filters">
+                <div class="search-field">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="searchInput"
+                    class="form-control"
+                    placeholder="ابحث باسم ولي الأمر أو الهاتف أو البريد، أو باسم الطالب أو رقمه المدرسي..."
+                  />
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary" id="addParentBtn">+ إضافة ولي أمر جديد</button>
+            </div>
+
+            <section id="parentsContainer">
+              <div class="loading" style="grid-column:1/-1;">جارٍ تحميل أولياء الأمور...</div>
+            </section>
+          </section>
+        </main>
+        <footer class="app-footer-rights no-print">
+          <div>جميع الحقوق محفوظة لدى مصمم الموقع © 2026 — نظام إدارة شؤون الطلاب المدرسي</div>
+          <div class="footer-designer-pill">
+            <span>تصميم وتنفيذ</span>
+            <strong>جابر الطاهري</strong>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- نافذة إضافة / تعديل ولي الأمر واختيار الأبناء عبر المكون الموحد StudentPicker -->
+    <div class="modal" id="parentModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-content" style="max-width:680px;">
+        <div class="modal-header">
+          <h2 id="modalTitle">إضافة ولي أمر جديد وربطه بالأبناء</h2>
+          <button type="button" class="modal-close" id="closeModalX">×</button>
+        </div>
+
+        <div id="modalMessage" class="alert"></div>
+
+        <form id="parentForm" novalidate>
+          <div class="form-grid-2" style="margin-bottom:14px;">
+            <div class="form-group">
+              <label class="form-label" for="parentName">
+                اسم ولي الأمر الكامل
+                <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="parentName"
+                class="form-control"
+                placeholder="مثال: أحمد محمد علي"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="parentEmail">
+                البريد الإلكتروني
+                <span class="required">*</span>
+              </label>
+              <input
+                type="email"
+                id="parentEmail"
+                class="form-control"
+                placeholder="example@email.com"
+                dir="ltr"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom:14px;">
+            <div class="form-group">
+              <label class="form-label" for="parentCountryCode">مفتاح الدولة للهاتف</label>
+              <select id="parentCountryCode" class="form-control" dir="ltr"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="parentPhone">
+                رقم الهاتف / واتساب
+                <span class="optional">(للدخول والإشعارات)</span>
+              </label>
+              <input type="tel" id="parentPhone" class="form-control" placeholder="777123456" dir="ltr" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label
+              style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.86rem;font-weight:600;color:var(--color-primary);"
+            >
+              <input type="checkbox" id="parentWhatsappOptIn" checked style="width:17px;height:17px;" />
+              <span>موافقة ولي الأمر على استقبال الإشعارات المدرسية عبر خدمة WhatsApp</span>
+            </label>
+          </div>
+
+          <div class="form-group" id="passwordGroup" style="margin-bottom:14px;">
+            <label class="form-label" for="parentPassword">
+              كلمة المرور لحساب ولي الأمر
+              <span class="required">*</span>
+            </label>
+            <input
+              type="password"
+              id="parentPassword"
+              class="form-control"
+              placeholder="8 أحرف على الأقل"
+              minlength="8"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="margin-bottom:6px;">
+              البحث واختيار الأبناء المرتبطين بولي الأمر
+              <span class="required">*</span>
+            </label>
+            <div id="parentStudentPickerContainer"></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" id="cancelBtn">إلغاء</button>
+            <button type="submit" class="btn btn-primary" id="saveBtn">حفظ ولي الأمر</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- نافذة نقل طالب إلى ولي أمر آخر -->
+    <div
+      class="modal"
+      id="transferChildModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="transferModalTitle"
+    >
+      <div class="modal-content" style="max-width:480px;">
+        <div class="modal-header">
+          <h3 id="transferModalTitle">نقل ارتباط الطالب إلى ولي أمر آخر</h3>
+          <button type="button" class="modal-close" id="closeTransferModalBtn">×</button>
+        </div>
+        <p
+          id="transferChildInfoText"
+          style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.7;"
+        ></p>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label" for="transferTargetParentSelect">
+            اختر ولي الأمر الجديد
+            <span class="required">*</span>
+          </label>
+          <select id="transferTargetParentSelect" class="form-control"></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cancelTransferBtn">إلغاء</button>
+          <button type="button" class="btn btn-primary" id="confirmTransferBtn">تأكيد نقل الطالب</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { protectPage } from "./js/auth-guard.js";
+      import { initParentsPage } from "./js/parents.js";
+      import { initResponsiveSidebar } from "./js/utils.js";
+
+      initResponsiveSidebar();
+      protectPage("admin", () => {
+        initParentsPage();
+      });
+    </script>
+  </body>
+</html>

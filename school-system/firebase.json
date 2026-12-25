@@ -1,0 +1,61 @@
+{
+  "functions": [
+    {
+      "codebase": "school-services",
+      "source": "portal-backend",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.log"
+      ]
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "hosting-dist",
+    "cleanUrls": false,
+    "ignore": [
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ],
+    "site": "studentsystem-8ef15",
+    "predeploy": [
+      "node tools/build.cjs"
+    ],
+    "redirects": [
+      {
+        "source": "/student-login.html",
+        "destination": "/login.html?role=student",
+        "type": 302
+      },
+      {
+        "source": "/parent-login.html",
+        "destination": "/login.html?role=parent",
+        "type": 302
+      }
+    ]
+  }
+}
